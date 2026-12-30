@@ -4,6 +4,7 @@ import { parseDate, type DateValue } from '@internationalized/date'
 import { DAY_LABELS, type Series, type SeriesInput } from '#shared/types'
 import { seriesInputSchema } from '#shared/series-schema'
 import { formatDate } from '#shared/format'
+import { lowerSlug } from '#shared/watch-url'
 
 const props = defineProps<{ series: Series | null }>()
 const emit = defineEmits<{ saved: [], cancel: [] }>()
@@ -15,6 +16,12 @@ const state = reactive<SeriesInput>({
   episode: props.series?.episode ?? 0,
   runningDay: props.series?.runningDay ?? null,
   startDate: props.series?.startDate ?? null,
+  slug: props.series?.slug ?? null,
+})
+
+const slugText = computed({
+  get: () => state.slug ?? '',
+  set: (v: string) => { state.slug = v || null },
 })
 
 // Reka's Select cannot hold null values → map to string keys
@@ -90,6 +97,10 @@ async function onSubmit(event: FormSubmitEvent<SeriesInput>) {
           @click="state.startDate = null"
         />
       </div>
+    </UFormField>
+
+    <UFormField label="Slug" name="slug" hint="Optional" help="Only needed if the watch link does not find the series by its name">
+      <UInput v-model="slugText" :placeholder="lowerSlug(state.name)" size="xl" class="w-full" autocapitalize="none" autocorrect="off" spellcheck="false" />
     </UFormField>
 
     <div class="flex justify-end gap-2 pt-2">

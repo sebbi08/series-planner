@@ -12,6 +12,10 @@ export const seriesInputSchema = z.object({
   episode: z.number().int('Must be a whole number').min(0, 'Must be 0 or more'),
   runningDay: z.number().int().min(0).max(7).nullable(),
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date').refine(isRealDate, 'Invalid date').nullable(),
+  slug: z.preprocess(
+    v => (v === undefined || (typeof v === 'string' && v.trim() === '') ? null : v),
+    z.string().trim().max(200, 'Slug is too long').regex(/^[^\s/?#]+$/, 'Only the slug, without spaces or slashes').nullable(),
+  ),
 })
 
 /** Validates a request body and applies the rule "a running series has no start date". Throws ZodError. */

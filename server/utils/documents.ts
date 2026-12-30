@@ -9,6 +9,8 @@ export interface SeriesDoc {
   episode: number
   runningDay: number | string | null
   startDate: string | Date | null
+  /** missing on series saved before this field existed */
+  slug?: string | null
   user: string
 }
 
@@ -48,10 +50,11 @@ export function toSeries(doc: SeriesDoc): Series {
     episode: nonNegativeInt(doc.episode),
     runningDay: normaliseRunningDay(doc.runningDay),
     startDate: normaliseStartDate(doc.startDate),
+    slug: doc.slug || null,
   }
 }
 
-/** The exact field shape the old app writes (startDate as midnight-UTC ISO string). */
+/** The field shape the old app writes (startDate as midnight-UTC ISO string), plus slug. */
 export function toSeriesDocFields(input: SeriesInput): Omit<SeriesDoc, '_id' | 'user'> {
   return {
     name: input.name,
@@ -59,5 +62,6 @@ export function toSeriesDocFields(input: SeriesInput): Omit<SeriesDoc, '_id' | '
     episode: input.episode,
     runningDay: input.runningDay,
     startDate: input.startDate ? `${input.startDate}T00:00:00.000Z` : null,
+    slug: input.slug,
   }
 }

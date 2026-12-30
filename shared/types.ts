@@ -12,6 +12,8 @@ export interface Series {
   runningDay: number | null
   /** YYYY-MM-DD or null */
   startDate: string | null
+  /** Overrides the generated slug in the watch link; null = generate from the name */
+  slug: string | null
 }
 
 export type SeriesInput = Omit<Series, 'id'>
